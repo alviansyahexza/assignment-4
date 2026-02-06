@@ -1,0 +1,85 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+
+export const registerMutation = () => useMutation({
+    mutationKey:['register'],
+    mutationFn: async ({email, password}: {email: string, password: string}) => {
+        console.log(email, password)
+        const res = await fetch('http://localhost:8000/auth/register', {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+            email,
+            password,
+            }),
+        })
+        const data = await res.json()
+        return data;
+    },
+    onError: (err: any) => {
+    
+    }
+})
+
+export const loginMutation = () => {
+    const navigate = useNavigate()
+    return useMutation({
+        mutationKey:['login'],
+        mutationFn: async ({email, password}: {email: string, password: string}): Promise<{data: { accessToken: string }}> => {
+            const res = await fetch('http://localhost:8000/auth/login', {
+                method: 'POST',
+                headers: {
+                'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                email,
+                password,
+                }),
+            })
+            return await res.json()
+        },
+        onSuccess: (result) => {
+            localStorage.setItem('api-mock-token', result.data.accessToken)
+            navigate({ to: '/' })
+        }
+    })
+}
+
+export const logoutMutation = () => {
+    const navigate = useNavigate()
+    return useMutation({
+        mutationKey:['logout'],
+        mutationFn: async () => {
+            localStorage.removeItem('api-mock-token')
+            navigate({ to: '/login' })
+        }
+    })
+}
+
+export const useProfile = ({invalidPath, validPath}: {invalidPath: string, validPath: string}) => {
+    const navigate = useNavigate()
+    const token = localStorage.getItem('api-mock-token')
+
+    return useQuery({
+        queryKey:['profile'],
+        queryFn: async () => {
+            const res = await fetch('http://localhost:8000/profile/me', {
+                method: 'GET',
+                headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+                },
+            })
+            if (res.status === 401) {
+                localStorage.removeItem('api-mock-token')
+                navigate({ to: invalidPath })
+                return
+            }
+            const data = await res.json()
+            navigate({ to: validPath })
+            return data;
+        }
+    })
+}

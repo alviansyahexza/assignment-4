@@ -13,3 +13,17 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
 }
+
+@layer base {
+  input {
+    @apply border border-gray-300 rounded-md p-2 shadow shadow-zinc-100 w-full;
+  }
+
+  button {
+    @apply disabled:bg-gray-300 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 active:bg-blue-800 transition-colors cursor-pointer w-full font-medium;
+  }
+
+  h3 {
+    @apply text-2xl font-semibold tracking-tight
+  }
+}
