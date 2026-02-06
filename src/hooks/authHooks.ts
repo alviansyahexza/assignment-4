@@ -4,7 +4,6 @@ import { useNavigate } from "@tanstack/react-router";
 export const registerMutation = () => useMutation({
     mutationKey:['register'],
     mutationFn: async ({email, password}: {email: string, password: string}) => {
-        console.log(email, password)
         const res = await fetch('http://localhost:8000/auth/register', {
             method: 'POST',
             headers: {
@@ -65,6 +64,10 @@ export const useProfile = ({invalidPath, validPath}: {invalidPath: string, valid
     return useQuery({
         queryKey:['profile'],
         queryFn: async () => {
+            if (!token) {
+                navigate({ to: invalidPath })
+                return
+            }
             const res = await fetch('http://localhost:8000/profile/me', {
                 method: 'GET',
                 headers: {
