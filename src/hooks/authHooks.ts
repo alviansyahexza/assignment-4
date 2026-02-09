@@ -1,5 +1,5 @@
 import { userAtom } from "@/data/userAtom";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useSetAtom } from "jotai";
 
@@ -64,36 +64,3 @@ export const logoutMutation = () => {
     })
 }
 
-export const useProfile = ({invalidPath, validPath}: {invalidPath: string, validPath: string}) => {
-    const navigate = useNavigate()
-    const token = typeof window !== 'undefined' ? localStorage.getItem('api-mock-token') : null
-    const setUser = useSetAtom(userAtom)
-
-    return useQuery({
-        queryKey:['profile'],
-        queryFn: async () => {
-            if (!token) {
-                navigate({ to: invalidPath })
-                return {id: '', email: '', name: '', avatar: '', bio: '', createdAt: ''}
-            }
-            const res = await fetch('http://localhost:8000/profile/me', {
-                method: 'GET',
-                headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-                },
-            })
-            if (res.status === 401) {
-                if (typeof window !== 'undefined') {
-                    localStorage.removeItem('api-mock-token')
-                }
-                navigate({ to: invalidPath })
-                return {id: '', email: '', name: '', avatar: '', bio: '', createdAt: ''}
-            }
-            const data = await res.json()
-            setUser(data.data)
-            navigate({ to: validPath })
-            return data.data;
-        },
-    })
-}
