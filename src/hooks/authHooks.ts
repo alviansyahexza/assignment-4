@@ -42,7 +42,9 @@ export const loginMutation = () => {
             return await res.json()
         },
         onSuccess: (result) => {
-            localStorage.setItem('api-mock-token', result.data.accessToken)
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('api-mock-token', result.data.accessToken)
+            }
             navigate({ to: '/' })
         }
     })
@@ -54,7 +56,9 @@ export const logoutMutation = () => {
     return useMutation({
         mutationKey:['logout'],
         mutationFn: async () => {
-            localStorage.removeItem('api-mock-token')
+            if (typeof window !== 'undefined') {
+                localStorage.removeItem('api-mock-token')
+            }
         },
         onSuccess() {
             setUser({id: '', email: '', name: '', avatar: '', bio: '', createdAt: ''})
@@ -65,7 +69,7 @@ export const logoutMutation = () => {
 
 export const useProfile = ({invalidPath, validPath}: {invalidPath: string, validPath: string}) => {
     const navigate = useNavigate()
-    const token = localStorage.getItem('api-mock-token')
+    const token = typeof window !== 'undefined' ? localStorage.getItem('api-mock-token') : null
     const setUser = useSetAtom(userAtom)
 
     return useQuery({
@@ -83,7 +87,9 @@ export const useProfile = ({invalidPath, validPath}: {invalidPath: string, valid
                 },
             })
             if (res.status === 401) {
-                localStorage.removeItem('api-mock-token')
+                if (typeof window !== 'undefined') {
+                    localStorage.removeItem('api-mock-token')
+                }
                 navigate({ to: invalidPath })
                 return {id: '', email: '', name: '', avatar: '', bio: '', createdAt: ''}
             }
