@@ -1,7 +1,19 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { HeadContent, Scripts, createRootRoute, Link } from '@tanstack/react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import appCss from '../styles.css?url'
+
+function NotFound() {
+  return (
+    <div style={{ padding: '2rem', textAlign: 'center' }}>
+      <h1 style={{ fontSize: '3rem', marginBottom: '1rem' }}>404</h1>
+      <p style={{ fontSize: '1.25rem', marginBottom: '2rem' }}>Page Not Found</p>
+      <Link to="/" style={{ color: '#0066cc', textDecoration: 'underline' }}>
+        Go back home
+      </Link>
+    </div>
+  )
+}
 
 export const Route = createRootRoute({
   head: () => ({
@@ -25,6 +37,7 @@ export const Route = createRootRoute({
     ],
   }),
 
+  notFoundComponent: NotFound,
   shellComponent: RootDocument,
 })
 
