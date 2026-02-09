@@ -18,9 +18,6 @@ export const registerMutation = () => useMutation({
         })
         const data = await res.json()
         return data;
-    },
-    onError: (err: any) => {
-    
     }
 })
 
@@ -96,7 +93,7 @@ export const useProfile = ({invalidPath, validPath}: {invalidPath: string, valid
             const data = await res.json()
             setUser(data.data)
             navigate({ to: validPath })
-            return data;
+            return data.data;
         },
     })
 }

@@ -13,7 +13,7 @@ function RouteComponent() {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const { mutate: submitLogin, isPending } = loginMutation()
-    const { data, isLoading } = useProfile({invalidPath: '/login', validPath: '/'})
+    const { isLoading } = useProfile({invalidPath: '/login', validPath: '/'})
 
     const handleLogin = (e: React.SubmitEvent) => {
         e.preventDefault();
